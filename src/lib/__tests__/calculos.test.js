@@ -70,6 +70,20 @@ describe('RN11 e RN12: sugestão de receitas', () => {
   it('CT-12: sem alimentos cadastrados, não sugere receita', () => {
     expect(sugerirReceitas([])).toEqual([])
   })
+
+  it('CT-11: "Macarrão" não é confundido com "maçã", e o plural conta', () => {
+    const lista = [
+      alimento({ nome: 'Macarrão', validade: '2026-12-20' }),
+      alimento({ nome: 'Ovos', validade: '2026-11-20' }),
+    ]
+    const receitas = sugerirReceitas(lista)
+    const vitamina = receitas.find((r) => r.id === 'vitamina')
+    expect(vitamina).toBeUndefined() // vitamina usa maçã, não macarrão
+    const macarrao = receitas.find((r) => r.id === 'macarrao-alho')
+    expect(macarrao.usados.map((a) => a.nome)).toEqual(['Macarrão'])
+    const omelete = receitas.find((r) => r.id === 'omelete')
+    expect(omelete.usados.map((a) => a.nome)).toEqual(['Ovos'])
+  })
 })
 
 describe('RN13, RN14 e RN15: economia do mês', () => {
@@ -116,5 +130,7 @@ describe('Busca e ícones', () => {
   it('CT-17: escolhe o ícone pelo nome e, se não achar, pela categoria (RF19)', () => {
     expect(emojiDo({ nome: 'Tomate cereja', categoria: 'Outros' })).toBe('🍅')
     expect(emojiDo({ nome: 'Coisa estranha', categoria: 'Laticínios' })).toBe('🥛')
+    expect(emojiDo({ nome: 'Macarrão', categoria: 'Grãos e massas' })).toBe('🍝')
+    expect(emojiDo({ nome: 'Maçã verde', categoria: 'Frutas' })).toBe('🍎')
   })
 })

@@ -2,7 +2,7 @@
 // e quanto o usuário economizou. Ficam separadas das telas para ficar
 // fácil de entender e de testar.
 import { RECEITAS } from '../data/receitas'
-import { normalizar } from '../data/categorias'
+import { mesmaPalavra, normalizar } from '../data/categorias'
 import { diasAte, prioridade, mesmoMes } from './datas'
 
 export const ativos = (lista) => lista.filter((a) => a.status === 'ativo')
@@ -30,7 +30,7 @@ export function sugerirReceitas(lista) {
   return RECEITAS.map((receita) => {
     const usados = emCasa.filter((a) => {
       const palavras = normalizar(a.nome).split(/\s+/)
-      return receita.chaves.some((chave) => palavras.some((p) => p.startsWith(chave)))
+      return receita.chaves.some((chave) => palavras.some((p) => mesmaPalavra(p, chave)))
     })
     const pontos = usados.reduce((soma, a) => soma + PESO[prioridade(a.validade)], 0)
     const vencendo = usados.filter((a) => diasAte(a.validade) <= 7)

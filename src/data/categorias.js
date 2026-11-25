@@ -19,6 +19,12 @@ export function normalizar(texto) {
   return (texto || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
 }
 
+// Diz se a palavra do nome é a mesma da chave, aceitando o plural.
+// Ex.: "ovos" casa com "ovo", mas "macarrao" NÃO casa com "maca" (maçã).
+export function mesmaPalavra(palavra, chave) {
+  return palavra === chave || palavra === chave + 's' || palavra === chave + 'es'
+}
+
 // Emoji por palavra do nome (mais específico) e, se não achar, pela categoria
 const POR_NOME = [
   ['tomate', '🍅'], ['alface', '🥬'], ['couve', '🥬'], ['rucula', '🥬'], ['espinafre', '🥬'],
@@ -40,7 +46,7 @@ const POR_CATEGORIA = {
 export function emojiDo(alimento) {
   const nome = normalizar(alimento.nome)
   for (const [palavra, emoji] of POR_NOME) {
-    if (nome.split(/\s+/).some((p) => p.startsWith(palavra))) return emoji
+    if (nome.split(/\s+/).some((p) => mesmaPalavra(p, palavra))) return emoji
   }
   return POR_CATEGORIA[alimento.categoria] || '📦'
 }
